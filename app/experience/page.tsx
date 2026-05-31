@@ -3,7 +3,7 @@ import { profile } from "@/data/profile";
 import TimelineItem from "@/components/TimelineItem";
 import SectionReveal from "@/components/SectionReveal";
 
-export const metadata: Metadata = { title: "Experience — Sumana Kasturi" };
+export const metadata: Metadata = { title: "Experience · Sumana Kasturi" };
 
 export default function ExperiencePage() {
   return (

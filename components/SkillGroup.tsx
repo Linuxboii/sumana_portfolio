@@ -8,7 +8,7 @@ export default function SkillGroup({ title, skills }: { title: string; skills: s
         {skills.map((s) => (
           <li
             key={s}
-            className="rounded-full border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2 text-sm"
+            className="rounded-full border border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-2 text-sm transition-colors duration-200 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
           >
             {s}
           </li>

@@ -3,7 +3,7 @@ import { profile } from "@/data/profile";
 import CertCard from "@/components/CertCard";
 import SectionReveal from "@/components/SectionReveal";
 
-export const metadata: Metadata = { title: "Education & Certifications — Sumana Kasturi" };
+export const metadata: Metadata = { title: "Education & Certifications · Sumana Kasturi" };
 
 export default function EducationPage() {
   return (

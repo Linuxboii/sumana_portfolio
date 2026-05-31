@@ -3,7 +3,7 @@ import { BadgeCheck } from "lucide-react";
 
 export default function CertCard({ cert }: { cert: Certification }) {
   return (
-    <article className="rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)] p-6">
+    <article className="rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-accent)]">
       <div className="flex items-start gap-3">
         <BadgeCheck size={20} className="mt-0.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
         <div>

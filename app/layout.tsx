@@ -16,15 +16,20 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Sumana Kasturi — Product Owner · Business Analyst · PMO",
+  title: "Sumana Kasturi · Product Manager · AI-Powered HR Tech",
   description:
-    "Portfolio of Sumana Kasturi — Product Owner, Business Analyst, and PMO professional in Hyderabad, India.",
+    "Portfolio of Sumana Kasturi, a Product Manager specializing in AI-powered HR tech and Agile delivery, based in Hyderabad, India.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-dvh flex flex-col">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />

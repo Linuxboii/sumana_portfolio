@@ -22,7 +22,7 @@ export const profile: Profile = {
       dates: "Jan 2025 – Present",
       location: "Bangalore, India (Remote – US & EU Clients)",
       responsibilities: [
-        "Own the product backlog and delivery for two IoT SaaS products (CCR Dashboards & CCR Pulse) serving 150+ EU end users — a real-time refrigerator temperature-monitoring platform for food-safety compliance and a QR-based device lifecycle management platform.",
+        "Own the product backlog and delivery for two IoT SaaS products (CCR Dashboards & CCR Pulse) serving 150+ EU end users: a real-time refrigerator temperature-monitoring platform for food-safety compliance and a QR-based device lifecycle management platform.",
         "Reduced missed delivery deadlines by 70% by introducing Scrum, structured sprint cadences, and a strict change-request policy to a previously ad-hoc team that missed 90–100% of deadlines.",
         "Shipped the first major release 2 months ahead of schedule by prioritizing core functionality over cosmetic requests and pushing back on premature UI redesign demands.",
         "Coordinate a 15-member cross-functional team (5 developers, 2 DevOps, 2 designers, 4 QA, 1 BA) as Scrum Master, facilitating all ceremonies and managing risk.",
@@ -69,9 +69,9 @@ export const profile: Profile = {
   ],
   achievements: [
     {
-      title: "HRMS Platform — TeamStack",
+      title: "HRMS Platform (TeamStack)",
       detail:
-        "Took a product from 0→1: identified the problem (expensive Zoho licenses), built the business case, drove development, launched internally, and commercialized to external clients — saving ~$24K/year and generating new revenue.",
+        "Took a product from 0 to 1: identified the problem (expensive Zoho licenses), built the business case, drove development, launched internally, and commercialized to external clients, saving ~$24K/year and generating new revenue.",
     },
     {
       title: "GenAI Recruitment Tool",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { profile } from "@/data/profile";
 import { ExternalLink, Mail, MapPin } from "lucide-react";
 
-export const metadata: Metadata = { title: "Contact — Sumana Kasturi" };
+export const metadata: Metadata = { title: "Contact · Sumana Kasturi" };
 
 export default function ContactPage() {
   return (
@@ -29,7 +29,11 @@ export default function ContactPage() {
         </a>
 
         <a
-          href={`mailto:${profile.email}`}
+          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+            profile.email,
+          )}&su=${encodeURIComponent("Hello Sumana, opportunity to discuss")}`}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] p-5 transition-colors hover:border-[var(--color-accent)]"
         >
           <Mail size={22} className="text-[var(--color-accent)]" aria-hidden="true" />

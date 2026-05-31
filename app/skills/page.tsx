@@ -3,7 +3,7 @@ import { profile } from "@/data/profile";
 import SkillGroup from "@/components/SkillGroup";
 import SectionReveal from "@/components/SectionReveal";
 
-export const metadata: Metadata = { title: "Skills — Sumana Kasturi" };
+export const metadata: Metadata = { title: "Skills · Sumana Kasturi" };
 
 export default function SkillsPage() {
   return (
