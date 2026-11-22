@@ -1,0 +1,279 @@
+{
+  "site": {
+    "url": "https://sumanakasturi.com",
+    "name": "Sumana Kasturi",
+    "initials": "SK",
+    "role": "Product Manager",
+    "tagline": "Product Manager · AI & GenAI-Powered Products · CSPO®",
+    "headline": "Sumana Kasturi",
+    "headlineAccent": "builds AI-powered products.",
+    "pitch": "Product manager with 5 years building SaaS and AI-powered products: a GenAI hiring tool that became an organization's screening layer, a 0→1 HRMS sold to paying pilots, and B2B analytics products for EU enterprise clients.",
+    "location": "Hyderabad, India",
+    "timezone": "IST",
+    "email": "sumanakasturi11@gmail.com",
+    "phone": null,
+    "linkedin": "https://www.linkedin.com/in/sumana-kasturi/",
+    "linkedinLabel": "linkedin.com/in/sumana-kasturi"
+  },
+
+  "summary": "Product professional with 5 years of experience building SaaS and AI-powered products. Conceived and led a GenAI hiring tool (behavioral AI scoring, MERN stack) adopted as the organization's screening layer, where screened hires scored ~30% higher on quality and showed 50% better 12-month retention. Built an HRMS 0→1 (~$24K/year savings, paid external pilots) and currently own two B2B SaaS data products for EU enterprise clients. CSPO® certified; Executive MBA in progress at IIM Visakhapatnam.",
+
+  "facts": [
+    { "label": "Based in", "value": "Hyderabad, India" },
+    { "label": "Experience", "value": "5 years in product" },
+    { "label": "Focus", "value": "AI, GenAI & B2B SaaS" },
+    { "label": "Certified", "value": "CSPO® · CAPM® · ISO 27001" },
+    { "label": "Studying", "value": "Executive MBA, IIM-V" }
+  ],
+
+  "metrics": [
+    { "value": "~$24K/yr", "label": "saved by replacing Zoho with TeamStack" },
+    { "value": "~30%", "label": "higher hire quality via GenAI screening" },
+    { "value": "50%", "label": "better 12-month retention of screened hires" },
+    { "value": "2 mo", "label": "early on the first major release" },
+    { "value": "70%", "label": "fewer missed delivery deadlines" }
+  ],
+
+  "work": [
+    {
+      "id": "genai-hiring",
+      "title": "GenAI Hiring Tool",
+      "role": "Conceived & led",
+      "years": "2023–2025",
+      "kicker": "Screening for values, not just résumés.",
+      "summary": "A GenAI-powered hiring tool, built on the MERN stack, that uses behavioral AI scoring to assess core-value alignment. It was adopted as the organization's screening layer and embedded into the end-to-end hiring workflow.",
+      "detail": [
+        "Behavioral AI scoring for core-value alignment",
+        "AI-assisted screening embedded into the end-to-end hiring workflow, with teams coached on the new process",
+        "Outcomes tracked on HR scorecards in Ninety.io"
+      ],
+      "stats": [
+        { "value": "~30%", "label": "Higher hire quality" },
+        { "value": "50%", "label": "Better 12-month retention" },
+        { "value": "~10", "label": "Hires screened" }
+      ],
+      "stack": ["GenAI", "MERN stack", "Behavioral scoring", "Ninety.io"]
+    },
+    {
+      "id": "teamstack",
+      "title": "TeamStack HRMS",
+      "role": "Built 0→1",
+      "years": "2023–2025",
+      "kicker": "Built for ourselves, then sold to others.",
+      "summary": "An HRMS platform covering the full employee lifecycle, from onboarding to performance tracking to workforce planning, for 50 employees. It replaced Zoho at $40/user/month, then went to two external client organizations on paid pilot contracts.",
+      "detail": [
+        "Replaced Zoho ($40/user/month), saving ~$24,000/year",
+        "Commercialized to 2 external client organizations (~40 users) on paid pilot contracts",
+        "Led the multi-tenant SaaS migration, tenant configuration and customer onboarding end to end",
+        "Validated new features through MVP prototypes and early customer feedback before full builds"
+      ],
+      "stats": [
+        { "value": "~$24K", "label": "Saved per year" },
+        { "value": "50", "label": "Employees on the platform" },
+        { "value": "2", "label": "Paid external pilots" }
+      ],
+      "stack": ["HRMS", "Multi-tenant SaaS", "MVP validation", "Onboarding"]
+    },
+    {
+      "id": "eu-analytics",
+      "title": "EU Retail Analytics",
+      "role": "Product owner",
+      "years": "2025–present",
+      "kicker": "Scope set by delivery data, not by volume.",
+      "summary": "Ownership of the backlog and roadmap for two B2B SaaS analytics products serving 2 enterprise retail clients and 150+ end users across EU markets, with demos and continuous discovery run directly with client stakeholders.",
+      "detail": [
+        "First major release shipped 2 months ahead of schedule",
+        "Critical functionality prioritized over cosmetic requests, with delivery data used to align clients on scope trade-offs",
+        "Missed delivery deadlines cut by 70% with a sprint cadence, Definition of Done and change-request governance"
+      ],
+      "stats": [
+        { "value": "150+", "label": "End users in the EU" },
+        { "value": "2 mo", "label": "Ahead of schedule" },
+        { "value": "−70%", "label": "Missed deadlines" }
+      ],
+      "stack": ["B2B SaaS", "Analytics", "Continuous discovery", "Azure DevOps"]
+    },
+    {
+      "id": "multi-tenant",
+      "title": "Multi-Tenant Migration",
+      "role": "Migration lead",
+      "years": "2025–present",
+      "kicker": "Five organizations, one platform, clean boundaries.",
+      "summary": "Led the multi-tenant architecture migration for 5 customer organizations on a US health-research platform, coordinating engineering, DevOps and customer success through the move.",
+      "detail": [
+        "Data isolation between customer organizations",
+        "Tenant configuration for every organization",
+        "Onboarding coordinated across engineering, DevOps and customer success"
+      ],
+      "stats": [
+        { "value": "5", "label": "Customer organizations" },
+        { "value": "US", "label": "Health-research platform" },
+        { "value": "3", "label": "Teams coordinated" }
+      ],
+      "stack": ["Multi-tenancy", "Data isolation", "DevOps", "Customer success"]
+    }
+  ],
+
+  "principles": [
+    {
+      "title": "Discovery before backlog",
+      "detail": "Demos and continuous discovery with client stakeholders, turned into prioritized, spec-ready backlog items."
+    },
+    {
+      "title": "Validate before building",
+      "detail": "MVP prototypes and early customer feedback loops come before engineering capacity is committed to a full build."
+    },
+    {
+      "title": "Delivery you can plan around",
+      "detail": "A structured sprint cadence, Definition of Done and change-request governance: the system that cut missed deadlines by 70%."
+    }
+  ],
+
+  "experience": [
+    {
+      "role": "Associate Product Owner",
+      "org": "Touchcore Systems",
+      "period": "Jan 2025 – Present",
+      "start": "2025",
+      "place": "Remote, based in Hyderabad",
+      "context": "B2B SaaS analytics products for EU & US enterprise clients",
+      "points": [
+        "Own the product backlog and roadmap for two B2B SaaS analytics products serving 2 enterprise retail clients and 150+ end users across EU markets.",
+        "Run product demos and continuous discovery with EU client stakeholders, translating feedback, requirements and review sessions into prioritized, spec-ready backlog items.",
+        "Shipped the first major release 2 months ahead of schedule by prioritizing critical functionality over cosmetic requests and using delivery data to align clients on scope trade-offs.",
+        "Reduced missed delivery deadlines by 70% by introducing a structured sprint cadence, Definition of Done standards and change-request governance to a previously ad-hoc process.",
+        "Led the multi-tenant architecture migration for 5 customer organizations on a US health-research platform, coordinating engineering, DevOps and customer success through data isolation, tenant configuration and onboarding.",
+        "Drive sprint execution with a 15-member cross-functional team (engineering, DevOps, design, QA), acting as final arbiter on priority trade-offs."
+      ]
+    },
+    {
+      "role": "PMO Executive & Product Lead",
+      "org": "Touchcore Systems",
+      "period": "Apr 2023 – Jan 2025",
+      "start": "2023",
+      "place": "Remote",
+      "context": "Internal product incubation: HRMS platform and AI-powered hiring",
+      "points": [
+        "Conceived and led a GenAI-powered hiring tool (MERN stack) using behavioral AI scoring for core-value alignment; the ~10 hires screened through it scored ~30% higher on hire quality and showed 50% better 12-month retention on HR scorecards (Ninety.io).",
+        "Championed AI adoption across the organization, embedding AI-assisted screening into the end-to-end hiring workflow and coaching teams on the new process.",
+        "Built TeamStack, a 0→1 HRMS platform covering the full employee lifecycle from onboarding and performance tracking to workforce planning for 50 employees, replacing Zoho ($40/user/month) and saving ~$24,000/year.",
+        "Commercialized TeamStack to 2 external client organizations (~40 users) on paid pilot contracts, leading the multi-tenant SaaS migration, tenant configuration and customer onboarding end to end.",
+        "Validated new features through MVP prototypes and early customer feedback loops before committing engineering capacity to full builds.",
+        "Presented product strategy and roadmap as part of the executive leadership team; tracked outcomes through EOS scorecards and rocks (Ninety.io)."
+      ]
+    },
+    {
+      "role": "Associate Project Manager",
+      "org": "Touchcore Systems",
+      "period": "Jan 2022 – Apr 2023",
+      "start": "2022",
+      "place": "Remote",
+      "context": "Agile delivery across multiple software projects",
+      "points": [
+        "Managed end-to-end Agile delivery of multiple software projects, coordinating engineering, QA and business stakeholders for on-time, on-scope delivery.",
+        "Served as Scrum Master across multiple teams: facilitated ceremonies, removed blockers, managed sprint velocity and kept stakeholder reporting transparent."
+      ]
+    },
+    {
+      "role": "Associate Business Analyst",
+      "org": "RapidQuest Solutions",
+      "period": "Jul 2021 – Jan 2022",
+      "start": "2021",
+      "place": "Hyderabad",
+      "context": "Requirements and analysis",
+      "points": [
+        "Gathered and refined client requirements into user stories, functional specifications and process flows; supported Scrum ceremonies and cross-functional coordination."
+      ]
+    }
+  ],
+
+  "skills": [
+    {
+      "group": "AI & Product",
+      "kicker": "Where the products come from",
+      "items": [
+        { "name": "GenAI product development", "detail": "From concept to an adopted screening layer" },
+        { "name": "Behavioral AI scoring", "detail": "Core-value alignment in hiring" },
+        { "name": "AI adoption & change management", "detail": "Embedding AI into real workflows and coaching teams" },
+        { "name": "Data-informed decision making", "detail": "Delivery data and scorecards drive trade-offs" },
+        { "name": "MVP & experimentation", "detail": "Prototypes before full builds" },
+        { "name": "Hypothesis testing", "detail": "Early customer feedback loops" }
+      ]
+    },
+    {
+      "group": "Product Core",
+      "kicker": "How the work gets shaped",
+      "items": [
+        { "name": "Product vision & road mapping", "detail": "Presented to the executive leadership team" },
+        { "name": "Backlog ownership & prioritization", "detail": "Final arbiter on priority trade-offs" },
+        { "name": "Customer discovery & demos", "detail": "Run directly with EU client stakeholders" },
+        { "name": "Release planning", "detail": "First major release shipped 2 months early" },
+        { "name": "Functional specifications", "detail": "User stories, specs and process flows" },
+        { "name": "Stakeholder alignment", "detail": "Engineering, DevOps, design, QA and clients" }
+      ]
+    },
+    {
+      "group": "Delivery & Tools",
+      "kicker": "How it ships",
+      "items": [
+        { "name": "Agile / Scrum (CSPO®)", "detail": "Scrum Master and product owner across teams" },
+        { "name": "Jira & Azure DevOps", "detail": "Backlogs, sprints and release tracking" },
+        { "name": "Confluence & Notion", "detail": "Specs and documentation" },
+        { "name": "Miro", "detail": "Discovery and process mapping" },
+        { "name": "Ninety.io (EOS)", "detail": "Scorecards and rocks" },
+        { "name": "MERN-stack collaboration", "detail": "Working closely with engineering" }
+      ]
+    }
+  ],
+
+  "tools": ["Jira", "Azure DevOps", "Confluence", "Notion", "Miro", "Ninety.io", "Scrum", "MERN stack"],
+
+  "education": [
+    {
+      "title": "Executive MBA",
+      "org": "Indian Institute of Management, Visakhapatnam (IIM-V)",
+      "period": "2025 – 2027",
+      "detail": "In progress"
+    },
+    {
+      "title": "Bachelor of Commerce",
+      "org": "Villa Marie Degree College, Osmania University",
+      "period": "2020",
+      "detail": "Completed"
+    }
+  ],
+
+  "certifications": [
+    { "title": "Certified Scrum Product Owner (CSPO®)", "org": "Scrum Alliance" },
+    { "title": "Certified Associate in Project Management (CAPM®)", "org": "PMI" },
+    { "title": "ISO 27001 ISMS Internal Auditor", "org": "Information security management" }
+  ],
+
+  "about": {
+    "title": "Product person, systems thinker, outcome tracker.",
+    "lede": "I'm Sumana Kasturi, a product manager in Hyderabad. I build SaaS and AI-powered products and I measure them by what changes for the people who use them.",
+    "paragraphs": [
+      "I've spent five years on SaaS and AI-powered products, moving from business analysis to project management, then to product leadership and product ownership.",
+      "At Touchcore Systems I conceived and led a GenAI hiring tool that became the organization's screening layer, built TeamStack, an HRMS, from zero to paid external pilots, and now own two B2B SaaS analytics products for EU enterprise clients.",
+      "I'm a Certified Scrum Product Owner and I'm pursuing an Executive MBA at IIM Visakhapatnam."
+    ],
+    "highlights": [
+      "Conceived and led a GenAI hiring tool adopted as the organization's screening layer",
+      "Built TeamStack, a 0→1 HRMS, and took it to 2 paid external pilots",
+      "Shipped a first major release 2 months ahead of schedule for EU clients",
+      "Led a multi-tenant migration for 5 organizations on a US health-research platform",
+      "Part of the executive leadership team, presenting product strategy and roadmap"
+    ]
+  },
+
+  "contact": {
+    "title": "Let's build something people actually use.",
+    "lede": "Hiring a product manager, shaping an AI product, or untangling a delivery process? Write to me with a few lines of context.",
+    "cta": "Building an AI product or hiring for product? Let's talk.",
+    "steps": [
+      { "title": "Send a note", "detail": "The role, the product or the problem. A few lines is enough." },
+      { "title": "A short call", "detail": "We talk through context, constraints and what success looks like." },
+      { "title": "Clear next steps", "detail": "You leave with an honest read on fit and a plan for what comes next." }
+    ]
+  }
+}
