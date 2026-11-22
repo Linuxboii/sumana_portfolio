@@ -1,0 +1,569 @@
+"""Static site generator for sumanakasturi.com.
+
+Every page (minimal + maximal share one DOM) and the fun-mode mission
+fragment are rendered from src/content.json, so all three modes carry the
+same information. Standard library only:  python scripts/build.py
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import json
+import shutil
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
+S = C["site"]
+BUILD_DATE = _dt.date.today().isoformat()
+YEAR = _dt.date.today().year
+
+
+def e(s) -> str:
+    return escape(str(s), quote=True)
+
+
+# ---------------------------------------------------------------- icons (hand-drawn, original)
+def icon(name: str) -> str:
+    paths = {
+        "arrow": '<path d="M7 17 17 7M8 7h9v9"/>',
+        "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+        "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        "close": '<path d="M6 6l12 12M18 6 6 18"/>',
+        "blocks": '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/>',
+        "lines": '<path d="M4 7h16M4 12h10M4 17h13"/>',
+        "printer": '<path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/>',
+        "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    }
+    return (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[name]}</svg>')
+
+
+ORBIT_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+              '<circle cx="12" cy="12" r="3.2" fill="currentColor"/>'
+              '<g class="orbit"><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-24 12 12)"/>'
+              '<circle cx="20.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></g></svg>')
+
+NAV = [("/", "Home"), ("/about/", "About"), ("/experience/", "Experience"),
+       ("/skills/", "Skills"), ("/contact/", "Contact")]
+
+# ---------------------------------------------------------------- SEO
+PAGES_SEO = {
+    "/": dict(
+        title=f"{S['name']} — Product Manager, AI & GenAI Products",
+        desc=("Sumana Kasturi, product manager in Hyderabad: 5 years building SaaS and AI products, "
+              "from a GenAI hiring tool to a 0→1 HRMS and EU B2B analytics. CSPO®."),
+        kind="ProfilePage"),
+    "/about/": dict(
+        title=f"About — {S['name']}, Product Manager",
+        desc=("Product manager in Hyderabad. From business analyst to product owner at Touchcore Systems; "
+              "CSPO®, CAPM® and an Executive MBA in progress at IIM Visakhapatnam."),
+        kind="AboutPage"),
+    "/experience/": dict(
+        title=f"Experience — {S['name']} | Product Owner & Product Lead",
+        desc=("Associate Product Owner, PMO Executive & Product Lead, Associate Project Manager and Business "
+              "Analyst: five years of product and delivery work, with outcomes."),
+        kind="WebPage"),
+    "/skills/": dict(
+        title=f"Skills — AI Product Management & Agile Delivery | {S['name']}",
+        desc=("GenAI product development, behavioral AI scoring, roadmapping, backlog ownership, discovery "
+              "and Agile delivery with Jira, Azure DevOps and Confluence."),
+        kind="WebPage"),
+    "/contact/": dict(
+        title=f"Contact — {S['name']}",
+        desc=("Get in touch with Sumana Kasturi about product management roles, AI products or delivery "
+              "process work. Based in Hyderabad, India (IST)."),
+        kind="ContactPage"),
+    "/resume/": dict(
+        title=f"Résumé — {S['name']}, Product Manager",
+        desc="Printable one-page résumé of Sumana Kasturi: experience, skills, education and certifications.",
+        kind="WebPage"),
+}
+
+
+def jsonld(path: str) -> str:
+    url = S["url"]
+    person = {
+        "@type": "Person", "@id": f"{url}/#person", "name": S["name"], "url": url + "/",
+        "image": f"{url}/img/sumana-kasturi.jpg", "jobTitle": S["role"],
+        "description": C["summary"], "email": f"mailto:{S['email']}",
+        "address": {"@type": "PostalAddress", "addressLocality": "Hyderabad",
+                    "addressRegion": "Telangana", "addressCountry": "IN"},
+        "worksFor": {"@type": "Organization", "name": "Touchcore Systems"},
+        "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Osmania University"},
+                     {"@type": "CollegeOrUniversity", "name": "Indian Institute of Management Visakhapatnam"}],
+        "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": c["title"],
+                           "recognizedBy": {"@type": "Organization", "name": c["org"]}}
+                          for c in C["certifications"]],
+        "knowsAbout": [i["name"] for g in C["skills"] for i in g["items"]][:12],
+        "sameAs": [S["linkedin"]],
+    }
+    if S.get("phone"):
+        person["telephone"] = S["phone"]
+    seo = PAGES_SEO[path]
+    page = {"@type": seo["kind"], "@id": f"{url}{path}#webpage", "url": f"{url}{path}",
+            "name": seo["title"], "description": seo["desc"], "inLanguage": "en",
+            "isPartOf": {"@id": f"{url}/#website"}, "about": {"@id": f"{url}/#person"},
+            "dateModified": BUILD_DATE}
+    if seo["kind"] == "ProfilePage":
+        page["mainEntity"] = {"@id": f"{url}/#person"}
+    graph = [person,
+             {"@type": "WebSite", "@id": f"{url}/#website", "url": url + "/", "name": S["name"],
+              "inLanguage": "en", "publisher": {"@id": f"{url}/#person"}},
+             page]
+    if path != "/":
+        label = dict(NAV).get(path, "Résumé")
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": url + "/"},
+            {"@type": "ListItem", "position": 2, "name": label, "item": f"{url}{path}"}]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)
+
+
+HEAD_SCRIPT = """(function(){var d=document.documentElement,m='min',t=null;try{var q=new URLSearchParams(location.search);
+var qm=q.get('mode'),qt=q.get('theme');m=(qm==='min'||qm==='max'||qm==='fun')?qm:(localStorage.getItem('sk-mode')||'min');
+if(qm)localStorage.setItem('sk-mode',qm);t=(qt==='light'||qt==='dark')?qt:localStorage.getItem('sk-theme');
+if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(x){}
+if(m!=='max'&&m!=='fun')m='min';if(d.hasAttribute('data-nofun')&&m==='fun')m='min';
+d.setAttribute('data-mode',m);if(t==='dark')d.classList.add('dark');})();"""
+
+
+def head(path: str, noindex: bool = False, extra: str = "") -> str:
+    seo = PAGES_SEO.get(path, dict(title=f"Page not found — {S['name']}", desc="That page does not exist.", kind="WebPage"))
+    url = f"{S['url']}{path}"
+    robots = "noindex, follow" if noindex else "index, follow, max-image-preview:large"
+    ld = "" if noindex else f'<script type="application/ld+json">\n{jsonld(path)}\n</script>'
+    canonical = "" if noindex else f'<link rel="canonical" href="{e(url)}">'
+    return f"""<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(seo['title'])}</title>
+<meta name="description" content="{e(seo['desc'])}">
+<meta name="author" content="{e(S['name'])}">
+<meta name="robots" content="{robots}">
+{canonical}
+<meta property="og:type" content="profile">
+<meta property="profile:first_name" content="Sumana">
+<meta property="profile:last_name" content="Kasturi">
+<meta property="og:site_name" content="{e(S['name'])}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="{e(seo['title'])}">
+<meta property="og:description" content="{e(seo['desc'])}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:image" content="{S['url']}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(S['name'])} — {e(S['role'])}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(seo['title'])}">
+<meta name="twitter:description" content="{e(seo['desc'])}">
+<meta name="twitter:image" content="{S['url']}/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+{extra}
+<script>{HEAD_SCRIPT}</script>
+{ld}"""
+
+
+# ---------------------------------------------------------------- chrome
+def header(path: str) -> str:
+    def cur(p):
+        return ' aria-current="page"' if p == path else ""
+    links = "".join(f'<li><a href="{p}"{cur(p)}>{e(l)}</a></li>' for p, l in NAV)
+    return f"""<header class="site-header">
+  <div class="shell bar">
+    <a class="brand" href="/" aria-label="{e(S['name'])}, home"><span class="brand-mark" aria-hidden="true">{e(S['initials'])}</span><span class="brand-name">{e(S['name'])}</span></a>
+    <nav class="nav-pill" aria-label="Primary"><ul style="display:flex">{links}</ul></nav>
+    <div class="actions">
+      <span class="fun-wrap"><button class="icon-btn fun-btn" type="button" data-mode-set="fun" aria-label="Enter fun mode: the same story told as a space mission">{ORBIT_ICON}</button><span class="fun-tip" aria-hidden="true"><b>Launch</b><small>fun mode · a space mission</small></span></span>
+      <button class="icon-btn" type="button" data-mode-toggle aria-label="Switch design mode"><span class="when-min">{icon('blocks')}</span><span class="when-max">{icon('lines')}</span></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark theme"><span class="when-light">{icon('moon')}</span><span class="when-dark">{icon('sun')}</span></button>
+      <button class="icon-btn menu-btn" type="button" data-menu aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">{icon('menu')}</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden><ul class="shell">{links}</ul></nav>
+</header>
+<div class="mx-ticker" aria-hidden="true">{ticker()}</div>"""
+
+
+def ticker() -> str:
+    items = "".join(f'<span class="mx-ticker__item">{e(m["value"])} {e(m["label"])}<i>✦</i></span>' for m in C["metrics"])
+    items += f'<span class="mx-ticker__item">{e(S["tagline"])}<i>✦</i></span>'
+    run = f'<div class="mx-ticker__run">{items}</div>'
+    return f'<div class="mx-ticker__track">{run}{run}</div>'
+
+
+def footer() -> str:
+    nav = "".join(f'<li><a href="{p}">{e(l)}</a></li>' for p, l in NAV) + '<li><a href="/resume/">Résumé</a></li>'
+    work = "".join(f'<li><a href="/#{w["id"]}">{e(w["title"])}</a></li>' for w in C["work"])
+    phone = f'<li><a href="tel:{e(S["phone"].replace(" ", ""))}">{e(S["phone"])}</a></li>' if S.get("phone") else ""
+    return f"""<footer class="site-footer">
+  <div class="shell foot-grid">
+    <div><p class="fname">{e(S['name'])}</p><p class="fblurb">{e(S['tagline'])}</p></div>
+    <div><p class="eyebrow">Pages</p><ul>{nav}</ul></div>
+    <div><p class="eyebrow">Selected work</p><ul>{work}</ul></div>
+    <div><p class="eyebrow">Contact</p><ul><li><a href="mailto:{e(S['email'])}">{e(S['email'])}</a></li>{phone}<li><a href="{e(S['linkedin'])}" rel="me noopener" target="_blank">LinkedIn</a></li></ul></div>
+  </div>
+  <div class="shell foot-base"><p>© {YEAR} {e(S['name'])} · {e(S['location'])}</p><p class="foot-credit">Original design and code. Fonts under the SIL Open Font License. Fun-mode visuals are drawn in code.</p></div>
+</footer>
+<div class="float-actions no-print"><a href="/resume/?print=1" aria-label="Print or save résumé as PDF" title="Print résumé">{icon('printer')}</a></div>
+<div class="mx-grain" aria-hidden="true"></div>
+<div id="fun-root"></div>
+<script src="/assets/app.js" defer></script>"""
+
+
+def page(path: str, body: str, noindex: bool = False, nofun: bool = False) -> str:
+    attr = " data-nofun" if nofun else ""
+    return f"""<!doctype html>
+<html lang="en"{attr}>
+<head>
+{head(path, noindex)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{header(path)}
+<main id="main" class="page">
+{body}
+</main>
+{footer()}
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- shared blocks
+def facts_dl(cls: str = "facts") -> str:
+    items = "".join(f'<div><dt class="mono-label">{e(f["label"])}</dt><dd>{e(f["value"])}</dd></div>' for f in C["facts"])
+    return f'<dl class="{cls}">{items}</dl>'
+
+
+def metrics_block() -> str:
+    return '<ul class="metrics">' + "".join(
+        f'<li class="metric"><b>{e(m["value"])}</b><span>{e(m["label"])}</span></li>' for m in C["metrics"]) + "</ul>"
+
+
+def work_card(w: dict, full: bool = True) -> str:
+    detail = "".join(f"<li>{e(d)}</li>" for d in w["detail"])
+    stats = "".join(f'<div><b>{e(s["value"])}</b><span>{e(s["label"])}</span></div>' for s in w["stats"])
+    chips = "".join(f'<span class="chip">{e(t)}</span>' for t in w["stack"])
+    return f"""<article class="card" id="{e(w['id'])}">
+  <div class="card-top"><span class="mono-label">{e(w['role'])}</span><span class="mono-label">{e(w['years'])}</span></div>
+  <h3 class="display">{e(w['title'])}</h3>
+  <p class="kicker">{e(w['kicker'])}</p>
+  <p class="summary">{e(w['summary'])}</p>
+  <ul class="dots">{detail}</ul>
+  <div class="stats">{stats}</div>
+  <div class="chips">{chips}</div>
+</article>"""
+
+
+def trio(items: list, key_t="title", key_d="detail") -> str:
+    return '<div class="trio">' + "".join(
+        f'<div class="trio-item"><p class="n">{i + 1:02d}</p><h3 class="display">{e(x[key_t])}</h3><p>{e(x[key_d])}</p></div>'
+        for i, x in enumerate(items)) + "</div>"
+
+
+def cta_band() -> str:
+    return f"""<section class="section cta-band" aria-label="Get in touch"><div class="shell">
+<p>{e(C['contact']['cta'])}</p>
+<a class="btn btn-solid" href="/contact/">Get in touch {icon('arrow')}</a>
+</div></section>"""
+
+
+def page_head(eyebrow: str, title: str, lede: str, meta: list) -> str:
+    m = "".join(f'<div><dt class="mono-label">{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in meta)
+    return f"""<section class="shell page-head"><div class="page-head-grid">
+<div><p class="eyebrow">{e(eyebrow)}</p><h1 class="display">{e(title)}</h1><p class="lede">{e(lede)}</p></div>
+<dl class="page-meta">{m}</dl>
+</div></section>"""
+
+
+# ---------------------------------------------------------------- pages
+def home() -> str:
+    cards = "".join(work_card(w) for w in C["work"])
+    return f"""<section class="shell hero">
+  <p class="eyebrow">{e(S['tagline'])}</p>
+  <span class="mx-sticker" aria-hidden="true">5 years<br>of shipping</span>
+  <h1 class="display">{e(S['headline'])} <span>{e(S['headlineAccent'])}</span></h1>
+  <div class="hero-row">
+    <p>{e(S['pitch'])}</p>
+    <div class="hero-ctas">
+      <a class="btn btn-solid" href="/contact/">Get in touch {icon('arrow')}</a>
+      <a class="btn btn-line" href="/resume/">View résumé</a>
+      <a class="btn btn-line" href="{e(S['linkedin'])}" rel="me noopener" target="_blank">LinkedIn {icon('arrow')}</a>
+    </div>
+  </div>
+  {facts_dl()}
+</section>
+<section class="section" aria-labelledby="h-impact"><div class="shell">
+  <div class="section-head"><h2 class="display" id="h-impact">Impact, in numbers</h2><a class="more-link" href="/experience/">Full experience →</a></div>
+  {metrics_block()}
+</div></section>
+<section class="section" aria-labelledby="h-work"><div class="shell">
+  <div class="section-head"><h2 class="display" id="h-work">Selected work</h2><a class="more-link" href="/resume/">Résumé →</a></div>
+  <div class="cards">{cards}</div>
+</div></section>
+<section class="section" aria-labelledby="h-how"><div class="shell">
+  <div class="section-head"><h2 class="display" id="h-how">How I work</h2><a class="more-link" href="/skills/">All skills →</a></div>
+  {trio(C['principles'])}
+</div></section>
+{cta_band()}"""
+
+
+def about() -> str:
+    a = C["about"]
+    paras = "".join(f"<p>{e(p)}</p>" for p in a["paragraphs"])
+    hl = "".join(f"<li>{e(h)}</li>" for h in a["highlights"])
+    edu = "".join(f'<li><div><p class="t">{e(x["title"])}</p><p class="o">{e(x["org"])}</p></div><div class="p"><p class="mono-label">{e(x["period"])}</p><p class="o">{e(x["detail"])}</p></div></li>' for x in C["education"])
+    cert = "".join(f'<li><div><p class="t">{e(x["title"])}</p><p class="o">{e(x["org"])}</p></div></li>' for x in C["certifications"])
+    return page_head("About", a["title"], a["lede"],
+                     [("Based in", S["location"]), ("Role", S["role"]), ("Studying", "Executive MBA, IIM-V")]) + f"""
+<div class="shell page-body stack-lg">
+  <div class="about-grid">
+    <div class="prose">{paras}
+      <div><div class="sub-head" style="margin-top:3rem"><h2 class="display">Highlights</h2><span class="mono-label">Selected</span></div><ul class="dots" style="font-size:15px;color:rgb(var(--ink)/.85)">{hl}</ul></div>
+    </div>
+    <aside>
+      <figure><div class="portrait"><img src="/img/sumana-kasturi.jpg" alt="Portrait of Sumana Kasturi, product manager, smiling in a white and pink block-print saree" width="688" height="1032" loading="eager" decoding="async"></div>
+      <figcaption class="mono-label portrait-cap">{e(S['name'])} · {e(S['location'])}</figcaption></figure>
+    </aside>
+  </div>
+  <div class="two-col">
+    <section aria-labelledby="h-edu"><div class="sub-head"><h2 class="display" id="h-edu">Education</h2><span class="mono-label">Degrees</span></div><ul class="list-rows">{edu}</ul></section>
+    <section aria-labelledby="h-cert"><div class="sub-head"><h2 class="display" id="h-cert">Certifications</h2><span class="mono-label">Credentials</span></div><ul class="list-rows">{cert}</ul></section>
+  </div>
+</div>
+{cta_band()}"""
+
+
+def experience() -> str:
+    roles = ""
+    for r in C["experience"]:
+        pts = "".join(f"<li>{e(p)}</li>" for p in r["points"])
+        roles += f"""<li>
+  <div class="when"><p class="mono-label">{e(r['period'])}</p><h3 class="display" style="margin-top:.75rem">{e(r['role'])}</h3><p class="org">{e(r['org'])}</p><p class="ctx">{e(r['place'])} · {e(r['context'])}</p></div>
+  <div class="what"><ul class="dots">{pts}</ul></div>
+</li>"""
+    return page_head("Experience", "Five years, four roles, one thread: outcomes.",
+                     C["summary"], [("Since", "2021"), ("Current", "Associate Product Owner"), ("Company", "Touchcore Systems")]) + f"""
+<div class="shell page-body stack-lg">
+  <section aria-labelledby="h-roles"><div class="sub-head"><h2 class="display" id="h-roles">Roles</h2><span class="mono-label">Newest first</span></div><ol class="roles">{roles}</ol></section>
+  <section aria-labelledby="h-num"><div class="sub-head"><h2 class="display" id="h-num">By the numbers</h2><span class="mono-label">Outcomes</span></div>{metrics_block()}</section>
+</div>
+{cta_band()}"""
+
+
+def skills() -> str:
+    groups = ""
+    for g in C["skills"]:
+        cells = "".join(f'<div class="skill"><h3 class="display">{e(i["name"])}</h3><p>{e(i["detail"])}</p></div>' for i in g["items"])
+        groups += f'<section><div class="sub-head"><h2 class="display">{e(g["group"])}</h2><span class="mono-label">{e(g["kicker"])}</span></div><div class="skill-grid">{cells}</div></section>'
+    tools = "".join(f'<li class="tool">{e(t)}</li>' for t in C["tools"])
+    return page_head("Skills", "Product judgment, AI fluency, delivery discipline.",
+                     "The skills behind the outcomes: shaping AI products, owning a backlog, and running delivery that clients can plan around.",
+                     [("Groups", "3"), ("Method", "Agile / Scrum (CSPO®)"), ("Tools", f"{len(C['tools'])} in daily use")]) + f"""
+<div class="shell page-body stack-lg">
+  {groups}
+  <section aria-labelledby="h-tools"><div class="sub-head"><h2 class="display" id="h-tools">Toolbox</h2><span class="mono-label">Daily drivers</span></div><ul class="tool-list">{tools}</ul></section>
+  <section aria-labelledby="h-how2"><div class="sub-head"><h2 class="display" id="h-how2">How I work</h2><span class="mono-label">Principles</span></div>{trio(C['principles'])}</section>
+</div>
+{cta_band()}"""
+
+
+def contact_form(prefix: str = "c") -> str:
+    return f"""<form class="contact-form" data-contact novalidate>
+  <div class="form-row">
+    <label class="field"><span class="mono-label">Name</span><input id="{prefix}-name" name="name" autocomplete="name" required></label>
+    <label class="field"><span class="mono-label">Email</span><input id="{prefix}-email" name="email" type="email" autocomplete="email" required></label>
+  </div>
+  <label class="field"><span class="mono-label">Message</span><textarea id="{prefix}-msg" name="message" required placeholder="The role, the product or the problem."></textarea></label>
+  <div class="form-foot"><button class="btn btn-solid" type="submit">Send message {icon('arrow')}</button><p class="form-note" data-form-note aria-live="polite">Opens your email app with the message ready to send.</p></div>
+</form>"""
+
+
+def contact() -> str:
+    ct = C["contact"]
+    phone = f'<div><dt class="mono-label">Phone</dt><dd><a href="tel:{e(S["phone"].replace(" ", ""))}">{e(S["phone"])}</a></dd></div>' if S.get("phone") else ""
+    return page_head("Contact", ct["title"], ct["lede"],
+                     [("Location", f"{S['location']} · {S['timezone']}"), ("Open to", "Product roles & AI products"), ("Best via", "Email")]) + f"""
+<div class="shell page-body stack-lg">
+  <div class="contact-grid">
+    {contact_form()}
+    <aside><dl class="detail-list">
+      <div><dt class="mono-label">Email</dt><dd><a href="mailto:{e(S['email'])}">{e(S['email'])}</a></dd></div>
+      {phone}
+      <div><dt class="mono-label">LinkedIn</dt><dd><a href="{e(S['linkedin'])}" rel="me noopener" target="_blank">{e(S['linkedinLabel'])}</a></dd></div>
+      <div><dt class="mono-label">Location</dt><dd>{e(S['location'])} · {e(S['timezone'])}</dd></div>
+    </dl></aside>
+  </div>
+  <section aria-labelledby="h-steps"><div class="sub-head"><h2 class="display" id="h-steps">What happens next</h2><span class="mono-label">Three steps</span></div>{trio(ct['steps'])}</section>
+</div>"""
+
+
+def resume() -> str:
+    exp = ""
+    for r in C["experience"]:
+        pts = "".join(f"<li>{e(p)}</li>" for p in r["points"])
+        exp += f'<div class="rs-item"><div class="rs-row"><h3>{e(r["role"])} | {e(r["org"])}</h3><span>{e(r["period"])}</span></div><p class="rs-ctx">{e(r["place"])} · {e(r["context"])}</p><ul class="rs-bullets">{pts}</ul></div>'
+    skills_ = "".join(f'<p><b>{e(g["group"])}:</b> {e(", ".join(i["name"] for i in g["items"]))}</p>' for g in C["skills"])
+    edu = "".join(f'<div class="rs-row"><span><b>{e(x["title"])}</b> | {e(x["org"])}</span><span>{e(x["period"])}</span></div>' for x in C["education"])
+    cert = " | ".join(f'{e(x["title"])}, {e(x["org"])}' for x in C["certifications"])
+    phone = f' | {e(S["phone"])}' if S.get("phone") else ""
+    return f"""<div class="shell resume-wrap">
+<div class="resume-tools no-print"><div><p class="eyebrow">Résumé</p><h1 class="display" style="font-size:2rem;margin-top:.5rem">{e(S['name'])}, one page.</h1></div>
+<button class="btn btn-solid" type="button" data-print>Print / save as PDF {icon('printer')}</button></div>
+<article class="resume-sheet" aria-label="Résumé of {e(S['name'])}">
+<header><p class="rs-name" style="font-size:26px;font-weight:700;letter-spacing:-.02em">{e(S['name'].upper())}</p><p class="rs-sub">{e(S['tagline'])}</p>
+<p class="rs-contact">{e(S['email'])}{phone} | {e(S['location'])} | <a href="{e(S['linkedin'])}">{e(S['linkedinLabel'])}</a> | <a href="{S['url']}">sumanakasturi.com</a></p></header>
+<section><h2>Summary</h2><p>{e(C['summary'])}</p></section>
+<section><h2>Core skills</h2>{skills_}<p><b>Tools:</b> {e(", ".join(C['tools']))}</p></section>
+<section><h2>Professional experience</h2>{exp}</section>
+<section><h2>Education &amp; certifications</h2>{edu}<p style="margin-top:.3rem">{cert}</p></section>
+</article></div>"""
+
+
+def notfound() -> str:
+    return f"""<section class="shell notfound"><p class="eyebrow">404</p><h1 class="display">Lost in space.</h1>
+<p>That page does not exist. It may have moved, or the link was wrong.</p>
+<a class="btn btn-solid" href="/">Back home {icon('arrow')}</a></section>"""
+
+
+# ---------------------------------------------------------------- fun mode (scrollytelling mission)
+def fun_fragment() -> str:
+    """The whole story on one scrolling page. Same data, themed as a space mission."""
+    a, ct = C["about"], C["contact"]
+    roles = list(reversed(C["experience"]))  # launch order: oldest first
+    scenes = ["ascent", "orbit", "wormhole", "water"]
+    stages = ["Stage 1 · Ignition", "Stage 2 · Orbit", "Stage 3 · The passage", "Stage 4 · Time dilation"]
+
+    def card(inner: str, cls: str = "") -> str:
+        return f'<div class="step"><div class="fcard {cls}">{inner}</div></div>'
+
+    facts = "".join(f'<div><dt>{e(f["label"])}</dt><dd>{e(f["value"])}</dd></div>' for f in C["facts"])
+    metrics = "".join(f'<li><b>{e(m["value"])}</b><span>{e(m["label"])}</span></li>' for m in C["metrics"])
+
+    ch = []
+    # 00 — Mission brief (dusty Earth)
+    ch.append(("brief", "dust", "00", "Mission brief", "2021", f"""
+<div class="step step-hero"><div class="hero-block">
+  <p class="f-eyebrow">Mission file · {e(S['tagline'])}</p>
+  <h1 class="f-title">{e(S['headline'])}</h1>
+  <p class="f-sub">{e(S['headlineAccent'])}</p>
+  <p class="f-scroll" aria-hidden="true">Scroll to begin the countdown <span>↓</span></p>
+</div></div>
+{card(f'<p class="f-label">Briefing</p><p class="f-lead">{e(S["pitch"])}</p><dl class="f-facts">{facts}</dl>')}
+{card(f'<p class="f-label">Telemetry from previous missions</p><ul class="f-metrics">{metrics}</ul>')}"""))
+
+    # 01 — Crew dossier (ascent through atmosphere)
+    paras = "".join(f"<p>{e(p)}</p>" for p in a["paragraphs"])
+    hl = "".join(f"<li>{e(h)}</li>" for h in a["highlights"])
+    ch.append(("crew", "ascent", "01", "Crew dossier", "2021", f"""
+{card(f'<div class="f-dossier"><img src="/img/sumana-kasturi.jpg" alt="Portrait of Sumana Kasturi" width="688" height="1032" loading="lazy" decoding="async"><div><p class="f-label">Commander profile</p><h2 class="f-h2">{e(a["title"])}</h2><p class="f-lead">{e(a["lede"])}</p></div></div>')}
+{card(f'<p class="f-label">Service record</p><div class="f-prose">{paras}</div>')}
+{card(f'<p class="f-label">Commendations</p><ul class="f-list">{hl}</ul><p class="f-label" style="margin-top:1.5rem">Full mission summary</p><p class="f-small">{e(C["summary"])}</p>')}"""))
+
+    # 02 — Flight log: one stage per role
+    log = ""
+    for i, r in enumerate(roles):
+        pts = "".join(f"<li>{e(p)}</li>" for p in r["points"])
+        log += f'<div class="step" data-scene="{scenes[i]}" data-year="{e(r["start"])}"><div class="fcard"><p class="f-label">{stages[i]} · {e(r["period"])}</p><h3 class="f-h3">{e(r["role"])}</h3><p class="f-org">{e(r["org"])}</p><p class="f-small">{e(r["place"])} · {e(r["context"])}</p><ul class="f-list">{pts}</ul></div></div>'
+    ch.append(("log", "ascent", "02", "Flight log", "2021", log))
+
+    # 03 — Payloads (selected work) near the black hole
+    pay = ""
+    for w in C["work"]:
+        detail = "".join(f"<li>{e(d)}</li>" for d in w["detail"])
+        stats = "".join(f'<div><b>{e(s["value"])}</b><span>{e(s["label"])}</span></div>' for s in w["stats"])
+        chips = "".join(f'<span>{e(t)}</span>' for t in w["stack"])
+        pay += card(f'<p class="f-label">Payload · {e(w["role"])} · {e(w["years"])}</p><h3 class="f-h3">{e(w["title"])}</h3><p class="f-kicker">{e(w["kicker"])}</p><p>{e(w["summary"])}</p><ul class="f-list">{detail}</ul><div class="f-stats">{stats}</div><div class="f-chips">{chips}</div>')
+    ch.append(("payloads", "blackhole", "03", "Payloads delivered", "2025", pay))
+
+    # 04 — Flight rules (principles)
+    rules = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="f-h4">{e(p["title"])}</h3><p>{e(p["detail"])}</p></div></li>' for i, p in enumerate(C["principles"]))
+    ch.append(("rules", "blackhole", "04", "Flight rules", "2025", card(f'<p class="f-label">How I work</p><ol class="f-rules">{rules}</ol>')))
+
+    # 05 — Instruments (skills)
+    inst = ""
+    for g in C["skills"]:
+        items = "".join(f'<li><b>{e(i["name"])}</b><span>{e(i["detail"])}</span></li>' for i in g["items"])
+        inst += card(f'<p class="f-label">Instrument bay · {e(g["kicker"])}</p><h3 class="f-h3">{e(g["group"])}</h3><ul class="f-skills">{items}</ul>')
+    tools = "".join(f"<span>{e(t)}</span>" for t in C["tools"])
+    inst += card(f'<p class="f-label">Toolbox</p><div class="f-chips f-chips-lg">{tools}</div>')
+    ch.append(("instruments", "tesseract", "05", "Instruments", "2025", inst))
+
+    # 06 — The archive (education + certifications) inside the lattice
+    edu = "".join(f'<li><b>{e(x["title"])}</b><span>{e(x["org"])}</span><em>{e(x["period"])} · {e(x["detail"])}</em></li>' for x in C["education"])
+    cert = "".join(f'<li><b>{e(x["title"])}</b><span>{e(x["org"])}</span></li>' for x in C["certifications"])
+    ch.append(("archive", "tesseract", "06", "The archive", "2027", card(f'<p class="f-label">Education</p><ul class="f-archive">{edu}</ul>') + card(f'<p class="f-label">Certifications</p><ul class="f-archive">{cert}</ul>')))
+
+    # 07 — Transmission (contact), signal home
+    steps = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="f-h4">{e(s["title"])}</h3><p>{e(s["detail"])}</p></div></li>' for i, s in enumerate(ct["steps"]))
+    phone = f'<li><span>Phone</span><a href="tel:{e(S["phone"].replace(" ", ""))}">{e(S["phone"])}</a></li>' if S.get("phone") else ""
+    ch.append(("transmission", "home", "07", "Transmission", "Now", f"""
+{card(f'<p class="f-label">Open channel</p><h2 class="f-h2">{e(ct["title"])}</h2><p class="f-lead">{e(ct["lede"])}</p><p class="f-small">{e(ct["cta"])}</p><ul class="f-coords"><li><span>Email</span><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></li>{phone}<li><span>LinkedIn</span><a href="{e(S["linkedin"])}" rel="me noopener" target="_blank">{e(S["linkedinLabel"])}</a></li><li><span>Location</span><b>{e(S["location"])} · {e(S["timezone"])}</b></li></ul>')}
+{card(f'<p class="f-label">Send a transmission</p>{contact_form("f")}<p class="f-label" style="margin-top:2rem">What happens next</p><ol class="f-rules">{steps}</ol>')}
+<div class="step step-end"><div class="end-block"><p class="f-eyebrow">End of transmission</p><p class="f-sub">Thanks for flying the long way round.</p>
+<div class="f-end-actions"><button type="button" class="f-btn" data-mode-set="min">Return to minimal</button><button type="button" class="f-btn" data-mode-set="max">Try maximal</button><a class="f-btn" href="/resume/">Résumé</a></div></div></div>"""))
+
+    sections = ""
+    dots = ""
+    for cid, scene, num, label, year, inner in ch:
+        sections += f'<section class="chapter" id="ch-{cid}" data-scene="{scene}" data-year="{year}" data-label="{num} · {e(label)}" aria-labelledby="t-{cid}"><header class="ch-head"><p class="ch-num">{num}</p><h2 class="ch-title" id="t-{cid}">{e(label)}</h2></header>{inner}</section>'
+        dots += f'<li><a href="#ch-{cid}" aria-label="{num} {e(label)}"><span>{num}</span><em>{e(label)}</em></a></li>'
+
+    return f"""<div class="fun" id="fun" data-fun>
+<canvas class="fun-sky" aria-hidden="true"></canvas>
+<div class="fun-vignette" aria-hidden="true"></div>
+<div class="fun-hud" role="region" aria-label="Mission status">
+  <div class="hud-left"><span class="hud-badge">SK · {e(S['initials'])}-21</span><span class="hud-chapter" data-hud-chapter>00 · Mission brief</span></div>
+  <div class="hud-clocks" aria-hidden="true"><span>Mission year <b data-hud-year>2021</b></span><span>Ship time <b data-hud-ship>00:00:00</b></span><span>Earth time <b data-hud-earth>00:00:00</b></span></div>
+  <div class="hud-right"><button type="button" class="hud-btn" data-mode-set="max">Maximal</button><button type="button" class="hud-btn hud-exit" data-mode-set="min">Exit mission ✕</button></div>
+  <div class="hud-progress" aria-hidden="true"><span data-hud-progress></span></div>
+</div>
+<nav class="fun-dots" aria-label="Mission chapters"><ol>{dots}</ol></nav>
+<main class="fun-story" id="fun-main">{sections}</main>
+<footer class="fun-foot"><p>© {YEAR} {e(S['name'])} · An original space-mission homage, drawn in code. Not affiliated with any film or studio.</p></footer>
+</div>
+"""
+
+
+# ---------------------------------------------------------------- write
+def write(rel: str, html: str) -> None:
+    out = DIST / rel
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+
+
+def main() -> None:
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SRC / "static", DIST)
+    write("index.html", page("/", home()))
+    write("about/index.html", page("/about/", about()))
+    write("experience/index.html", page("/experience/", experience()))
+    write("skills/index.html", page("/skills/", skills()))
+    write("contact/index.html", page("/contact/", contact()))
+    write("resume/index.html", page("/resume/", resume(), nofun=True))
+    write("404.html", page("/404", notfound(), noindex=True))
+    write("assets/fun.html", fun_fragment())
+
+    urls = ["/", "/about/", "/experience/", "/skills/", "/contact/", "/resume/"]
+    pri = {"/": "1.0", "/resume/": "0.6"}
+    sm = "".join(f"<url><loc>{S['url']}{u}</loc><lastmod>{BUILD_DATE}</lastmod><priority>{pri.get(u, '0.8')}</priority></url>" for u in urls)
+    write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /assets/fun.html\n\nSitemap: {S['url']}/sitemap.xml\n")
+    write("CNAME", "sumanakasturi.com\n")
+    print(f"Built {len(urls) + 1} pages + fun fragment into {DIST}")
+
+
+if __name__ == "__main__":
+    main()
