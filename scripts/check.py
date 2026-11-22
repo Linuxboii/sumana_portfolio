@@ -129,9 +129,14 @@ def main() -> int:
     # ---- copyright hygiene ----
     banned = [r"interstellar", r"\bcooper\b", r"\bmurph", r"\bTARS\b", r"gargantua", r"\bendurance\b",
               r"\blazarus\b", r"\bdr\.? mann\b", r"\bmiller'?s planet", r"nolan", r"zimmer", r"go gentle",
-              r"rage,? rage", r"paramount", r"warner bros", r"legendary pictures", r"\bavlok", r"sushanth"]
+              r"rage,? rage", r"paramount", r"warner bros", r"legendary pictures", r"\bavlok", r"sushanth",
+              # games, toy and car brands referenced only as inspiration for fun mode
+              r"hot ?wheels", r"mattel", r"\bforza\b", r"playground games", r"tekken", r"bandai", r"namco",
+              r"black myth", r"wukong", r"game science", r"tsushima", r"sucker punch", r"jin sakai",
+              r"kazuya", r"heihachi", r"ferrari", r"lamborghini", r"porsche", r"bugatti", r"mclaren",
+              r"koenigsegg", r"pagani", r"nissan", r"toyota", r"3d ?commerce"]
     corpus = {p.relative_to(DIST).as_posix(): p.read_text(encoding="utf-8", errors="ignore")
-              for p in DIST.rglob("*") if p.suffix in (".html", ".js", ".css", ".xml", ".txt", ".webmanifest")}
+              for p in DIST.rglob("*") if p.suffix in (".html", ".js", ".css", ".xml", ".txt", ".webmanifest") and "vendor" not in p.parts}
     for name, text in corpus.items():
         for b in banned:
             if re.search(b, text, re.I):

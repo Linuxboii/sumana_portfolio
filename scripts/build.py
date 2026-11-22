@@ -169,6 +169,7 @@ def head(path: str, noindex: bool = False, extra: str = "") -> str:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
+<script type="importmap">{{"imports":{{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}}}</script>
 {extra}
 <script>{HEAD_SCRIPT}</script>
 {ld}"""
@@ -437,101 +438,112 @@ def notfound() -> str:
 <a class="btn btn-solid" href="/">Back home {icon('arrow')}</a></section>"""
 
 
-# ---------------------------------------------------------------- fun mode (scrollytelling mission)
+# ---------------------------------------------------------------- fun mode (three.js car showroom)
 def fun_fragment() -> str:
-    """The whole story on one scrolling page. Same data, themed as a space mission."""
+    """Fun mode: a cinematic three.js car showroom on a wet neon street.
+    The camera walks around the car as you scroll; every section of the site rides along as a panel."""
     a, ct = C["about"], C["contact"]
-    roles = list(reversed(C["experience"]))  # launch order: oldest first
-    scenes = ["ascent", "orbit", "wormhole", "water"]
-    stages = ["Stage 1 · Ignition", "Stage 2 · Orbit", "Stage 3 · The passage", "Stage 4 · Time dilation"]
 
     def card(inner: str, cls: str = "") -> str:
-        return f'<div class="step"><div class="fcard {cls}">{inner}</div></div>'
+        return f'<div class="fcard {cls}">{inner}</div>'
 
+    paints = [("flame", "Flame Orange", "#ff5a00"), ("carmine", "Carmine Candy", "#9d0b12"), ("pearl", "Pearly Swirly", "#d9d4e6"), ("graphite", "Torched Graphite", "#2b2d33"),
+              ("magenta", "Neon Magenta", "#ff2e88"), ("cyan", "Cyber Cyan", "#16c7e0"), ("midnight", "Midnight Blue", "#0d1b4a")]
+    chips = "".join(f'<button type="button" class="paint" data-paint="{k}" style="--c:{c}" aria-pressed="false"><span></span>{e(n)}</button>' for k, n, c in paints)
     facts = "".join(f'<div><dt>{e(f["label"])}</dt><dd>{e(f["value"])}</dd></div>' for f in C["facts"])
     metrics = "".join(f'<li><b>{e(m["value"])}</b><span>{e(m["label"])}</span></li>' for m in C["metrics"])
 
-    ch = []
-    # 00 — Mission brief (dusty Earth)
-    ch.append(("brief", "dust", "00", "Mission brief", "2021", f"""
-<div class="step step-hero"><div class="hero-block">
-  <p class="f-eyebrow">Mission file · {e(S['tagline'])}</p>
-  <h1 class="f-title">{e(S['headline'])}</h1>
-  <p class="f-sub">{e(S['headlineAccent'])}</p>
-  <p class="f-scroll" aria-hidden="true">Scroll to begin the countdown <span>↓</span></p>
-</div></div>
-{card(f'<p class="f-label">Briefing</p><p class="f-lead">{e(S["pitch"])}</p><dl class="f-facts">{facts}</dl>')}
-{card(f'<p class="f-label">Telemetry from previous missions</p><ul class="f-metrics">{metrics}</ul>')}"""))
-
-    # 01 — Crew dossier (ascent through atmosphere)
+    shots = []
+    shots.append(("ignition", "Ignition", "center", f"""
+<div class="fhero">
+  <p class="cls-tag">Die-cast class · 1:64 toy box</p>
+  <p class="kicker">{e(S['tagline'])}</p>
+  <h1 class="hero-name" data-text="{e(S['headline'])}">{e(S['headline'])}</h1>
+  <p class="hero-sub">{e(S['headlineAccent'])}</p>
+  <p class="hero-pitch">{e(S['pitch'])}</p>
+  <p class="cue"><span></span>Scroll for the walkaround · drag to turn the car</p>
+</div>"""))
+    shots.append(("spec", "Spec sheet", "left",
+                  card(f'<p class="label">Spec sheet</p><dl class="spec">{facts}</dl>') +
+                  card(f'<p class="label">Performance figures</p><ul class="figures">{metrics}</ul>') +
+                  card(f'<p class="label">Paint shop · choose a finish</p><div class="paints">{chips}</div>', "compact")))
     paras = "".join(f"<p>{e(p)}</p>" for p in a["paragraphs"])
     hl = "".join(f"<li>{e(h)}</li>" for h in a["highlights"])
-    ch.append(("crew", "ascent", "01", "Crew dossier", "2021", f"""
-{card(f'<div class="f-dossier"><img src="/img/sumana-kasturi.jpg" alt="Portrait of Sumana Kasturi" width="688" height="1032" loading="lazy" decoding="async"><div><p class="f-label">Commander profile</p><h2 class="f-h2">{e(a["title"])}</h2><p class="f-lead">{e(a["lede"])}</p></div></div>')}
-{card(f'<p class="f-label">Service record</p><div class="f-prose">{paras}</div>')}
-{card(f'<p class="f-label">Commendations</p><ul class="f-list">{hl}</ul><p class="f-label" style="margin-top:1.5rem">Full mission summary</p><p class="f-small">{e(C["summary"])}</p>')}"""))
-
-    # 02 — Flight log: one stage per role
-    log = ""
-    for i, r in enumerate(roles):
+    shots.append(("driver", "Driver", "right",
+                  card(f'<div class="id"><img src="/img/sumana-kasturi.jpg" alt="Portrait of Sumana Kasturi" width="688" height="1032" loading="lazy" decoding="async"><div><p class="label">Driver profile · {e(S["location"])}</p><h3 class="h3">{e(a["title"])}</h3><p class="lead">{e(a["lede"])}</p></div></div>') +
+                  card(f'<div class="fprose">{paras}</div>') +
+                  card(f'<p class="label">Highlights</p><ul class="ticks">{hl}</ul><p class="label" style="margin-top:1.2rem">Summary</p><p class="small">{e(C["summary"])}</p>')))
+    laps = ""
+    for i, r in enumerate(C["experience"]):
         pts = "".join(f"<li>{e(p)}</li>" for p in r["points"])
-        log += f'<div class="step" data-scene="{scenes[i]}" data-year="{e(r["start"])}"><div class="fcard"><p class="f-label">{stages[i]} · {e(r["period"])}</p><h3 class="f-h3">{e(r["role"])}</h3><p class="f-org">{e(r["org"])}</p><p class="f-small">{e(r["place"])} · {e(r["context"])}</p><ul class="f-list">{pts}</ul></div></div>'
-    ch.append(("log", "ascent", "02", "Flight log", "2021", log))
-
-    # 03 — Payloads (selected work) near the black hole
-    pay = ""
+        laps += card(f'<p class="label">Round {len(C["experience"]) - i} · {e(r["period"])}</p><h3 class="h3">{e(r["role"])}</h3><p class="org">{e(r["org"])}</p><p class="small">{e(r["place"])} · {e(r["context"])}</p><ul class="ticks">{pts}</ul>')
+    shots.append(("career", "Career laps", "left", laps))
+    builds = ""
     for w in C["work"]:
         detail = "".join(f"<li>{e(d)}</li>" for d in w["detail"])
         stats = "".join(f'<div><b>{e(s["value"])}</b><span>{e(s["label"])}</span></div>' for s in w["stats"])
-        chips = "".join(f'<span>{e(t)}</span>' for t in w["stack"])
-        pay += card(f'<p class="f-label">Payload · {e(w["role"])} · {e(w["years"])}</p><h3 class="f-h3">{e(w["title"])}</h3><p class="f-kicker">{e(w["kicker"])}</p><p>{e(w["summary"])}</p><ul class="f-list">{detail}</ul><div class="f-stats">{stats}</div><div class="f-chips">{chips}</div>')
-    ch.append(("payloads", "blackhole", "03", "Payloads delivered", "2025", pay))
-
-    # 04 — Flight rules (principles)
-    rules = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="f-h4">{e(p["title"])}</h3><p>{e(p["detail"])}</p></div></li>' for i, p in enumerate(C["principles"]))
-    ch.append(("rules", "blackhole", "04", "Flight rules", "2025", card(f'<p class="f-label">How I work</p><ol class="f-rules">{rules}</ol>')))
-
-    # 05 — Instruments (skills)
-    inst = ""
+        tags = "".join(f"<span>{e(t)}</span>" for t in w["stack"])
+        builds += card(f'<p class="label">{e(w["role"])} · {e(w["years"])}</p><h3 class="h3">{e(w["title"])}</h3><p class="org">{e(w["kicker"])}</p><p>{e(w["summary"])}</p><ul class="ticks">{detail}</ul><div class="fstats">{stats}</div><div class="ftags">{tags}</div>')
+    shots.append(("builds", "Builds", "right", builds))
+    rules = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="h4">{e(p["title"])}</h3><p>{e(p["detail"])}</p></div></li>' for i, p in enumerate(C["principles"]))
+    shots.append(("code", "Driving code", "left", card(f'<p class="label">How I work</p><ol class="rules">{rules}</ol>')))
+    sk = ""
     for g in C["skills"]:
         items = "".join(f'<li><b>{e(i["name"])}</b><span>{e(i["detail"])}</span></li>' for i in g["items"])
-        inst += card(f'<p class="f-label">Instrument bay · {e(g["kicker"])}</p><h3 class="f-h3">{e(g["group"])}</h3><ul class="f-skills">{items}</ul>')
+        sk += card(f'<p class="label">{e(g["kicker"])}</p><h3 class="h3">{e(g["group"])}</h3><ul class="skills">{items}</ul>')
     tools = "".join(f"<span>{e(t)}</span>" for t in C["tools"])
-    inst += card(f'<p class="f-label">Toolbox</p><div class="f-chips f-chips-lg">{tools}</div>')
-    ch.append(("instruments", "tesseract", "05", "Instruments", "2025", inst))
-
-    # 06 — The archive (education + certifications) inside the lattice
+    sk += card(f'<p class="label">Toolkit</p><div class="ftags tags-lg">{tools}</div>', "compact")
+    shots.append(("skills", "Skill tree", "right", sk))
     edu = "".join(f'<li><b>{e(x["title"])}</b><span>{e(x["org"])}</span><em>{e(x["period"])} · {e(x["detail"])}</em></li>' for x in C["education"])
     cert = "".join(f'<li><b>{e(x["title"])}</b><span>{e(x["org"])}</span></li>' for x in C["certifications"])
-    ch.append(("archive", "tesseract", "06", "The archive", "2027", card(f'<p class="f-label">Education</p><ul class="f-archive">{edu}</ul>') + card(f'<p class="f-label">Certifications</p><ul class="f-archive">{cert}</ul>')))
-
-    # 07 — Transmission (contact), signal home
-    steps = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="f-h4">{e(s["title"])}</h3><p>{e(s["detail"])}</p></div></li>' for i, s in enumerate(ct["steps"]))
+    shots.append(("credentials", "Credentials", "left",
+                  card(f'<p class="label">Education</p><ul class="creds">{edu}</ul>') + card(f'<p class="label">Certifications</p><ul class="creds">{cert}</ul>')))
+    steps = "".join(f'<li><span>{i + 1:02d}</span><div><h3 class="h4">{e(s["title"])}</h3><p>{e(s["detail"])}</p></div></li>' for i, s in enumerate(ct["steps"]))
     phone = f'<li><span>Phone</span><a href="tel:{e(S["phone"].replace(" ", ""))}">{e(S["phone"])}</a></li>' if S.get("phone") else ""
-    ch.append(("transmission", "home", "07", "Transmission", "Now", f"""
-{card(f'<p class="f-label">Open channel</p><h2 class="f-h2">{e(ct["title"])}</h2><p class="f-lead">{e(ct["lede"])}</p><p class="f-small">{e(ct["cta"])}</p><ul class="f-coords"><li><span>Email</span><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></li>{phone}<li><span>LinkedIn</span><a href="{e(S["linkedin"])}" rel="me noopener" target="_blank">{e(S["linkedinLabel"])}</a></li><li><span>Location</span><b>{e(S["location"])} · {e(S["timezone"])}</b></li></ul>')}
-{card(f'<p class="f-label">Send a transmission</p>{contact_form("f")}<p class="f-label" style="margin-top:2rem">What happens next</p><ol class="f-rules">{steps}</ol>')}
-<div class="step step-end"><div class="end-block"><p class="f-eyebrow">End of transmission</p><p class="f-sub">Thanks for flying the long way round.</p>
-<div class="f-end-actions"><button type="button" class="f-btn" data-mode-set="min">Return to minimal</button><button type="button" class="f-btn" data-mode-set="max">Try maximal</button><a class="f-btn" href="/resume/">Résumé</a></div></div></div>"""))
+    shots.append(("pit", "Pit wall", "left",
+                  card(f'<p class="label">Pit wall · open channel</p><h3 class="h3">{e(ct["title"])}</h3><p class="lead">{e(ct["lede"])}</p><p class="small">{e(ct["cta"])}</p><ul class="coords"><li><span>Email</span><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></li>{phone}<li><span>LinkedIn</span><a href="{e(S["linkedin"])}" rel="me noopener" target="_blank">{e(S["linkedinLabel"])}</a></li><li><span>Location</span><b>{e(S["location"])} · {e(S["timezone"])}</b></li></ul>') +
+                  card(f'<p class="label">Send a message</p>{contact_form("f")}<p class="label" style="margin-top:1.4rem">What happens next</p><ol class="rules">{steps}</ol>') +
+                  '<div class="outro"><p class="kicker">End of walkaround</p><div class="outro-actions"><button type="button" class="gbtn" data-top>Back to the start</button><button type="button" class="gbtn" data-mode-set="min">Minimal</button><button type="button" class="gbtn" data-mode-set="max">Maximal</button><a class="gbtn" href="/resume/">Résumé</a></div></div>'))
 
-    sections = ""
-    dots = ""
-    for cid, scene, num, label, year, inner in ch:
-        sections += f'<section class="chapter" id="ch-{cid}" data-scene="{scene}" data-year="{year}" data-label="{num} · {e(label)}" aria-labelledby="t-{cid}"><header class="ch-head"><p class="ch-num">{num}</p><h2 class="ch-title" id="t-{cid}">{e(label)}</h2></header>{inner}</section>'
-        dots += f'<li><a href="#ch-{cid}" aria-label="{num} {e(label)}"><span>{num}</span><em>{e(label)}</em></a></li>'
+    total = len(shots)
+    THEMES = {"spec": "Street class · neon district", "driver": "Street class · neon district", "career": "Muscle class · iron arena",
+              "builds": "Rally class · festival road", "code": "Mythic class · cloud temple", "skills": "Grand tourer class · wind & ink",
+              "credentials": "Hypercar class · apex lab", "pit": "Hypercar class · finish line"}
+    sections, ticks = "", ""
+    for n, (sid, label, side, inner) in enumerate(shots, 1):
+        head = "" if sid == "ignition" else f'<header class="shot-head"><p class="idx">{n:02d} / {total:02d}</p><h2 class="shot-title" id="t-{sid}">{e(label)}</h2><p class="cls-tag">{e(THEMES[sid])}</p></header>'
+        lab = f' aria-labelledby="t-{sid}"' if head else ' aria-label="Ignition"'
+        sections += f'<section class="shot shot-{side}" id="s-{sid}" data-shot="{sid}" data-label="{n:02d} · {e(label)}"{lab}>{head}<div class="fcards">{inner}</div></section>'
+        ticks += f'<li><a href="#s-{sid}" aria-label="{n:02d} {e(label)}"><i></i><span>{e(label)}</span></a></li>'
+
+    play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+    prev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg>'
+    nxt = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg>'
 
     return f"""<div class="fun" id="fun" data-fun>
-<canvas class="fun-sky" aria-hidden="true"></canvas>
-<div class="fun-vignette" aria-hidden="true"></div>
-<div class="fun-hud" role="region" aria-label="Mission status">
-  <div class="hud-left"><span class="hud-badge">SK · {e(S['initials'])}-21</span><span class="hud-chapter" data-hud-chapter>00 · Mission brief</span></div>
-  <div class="hud-clocks" aria-hidden="true"><span>Mission year <b data-hud-year>2021</b></span><span>Ship time <b data-hud-ship>00:00:00</b></span><span>Earth time <b data-hud-earth>00:00:00</b></span></div>
-  <div class="hud-right"><button type="button" class="hud-btn" data-mode-set="max">Maximal</button><button type="button" class="hud-btn hud-exit" data-mode-set="min">Exit mission ✕</button></div>
-  <div class="hud-progress" aria-hidden="true"><span data-hud-progress></span></div>
-</div>
-<nav class="fun-dots" aria-label="Mission chapters"><ol>{dots}</ol></nav>
-<main class="fun-story" id="fun-main">{sections}</main>
-<footer class="fun-foot"><p>© {YEAR} {e(S['name'])} · An original space-mission homage, drawn in code. Not affiliated with any film or studio.</p></footer>
+<canvas class="stage" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="loader" data-loader role="status" aria-live="polite"><div class="ld-inner"><p class="ld-brand">SK<b>//</b>SHOWROOM</p><p class="ld-msg" data-load-msg>Warming up the renderer</p><div class="ld-bar"><i data-load-bar></i></div><button type="button" class="ld-skip" data-load-skip>Read without 3D</button></div></div>
+<header class="hud" role="region" aria-label="Showroom controls">
+  <div class="hud-l"><span class="fbrand">SK<b>//</b>SHOWROOM</span><span class="hud-shot" data-hud-shot>01 · Ignition</span><span class="hud-class" data-hud-class>Class · Die-cast</span></div>
+  <div class="hud-r">
+    <div class="pop"><button type="button" class="hbtn" data-paint-toggle aria-expanded="false" aria-controls="paint-menu">Paint</button><div class="pop-menu" id="paint-menu" data-paint-menu hidden>{chips}</div></div>
+    <button type="button" class="hbtn" data-lights aria-pressed="true">Lights</button>
+    <button type="button" class="hbtn" data-doors aria-pressed="false">Doors</button>
+    <button type="button" class="hbtn hide-sm" data-mode-set="max">Maximal</button>
+    <button type="button" class="hbtn hbtn-exit" data-mode-set="min">Exit ✕</button>
+  </div>
+  <div class="hud-progress" aria-hidden="true"><i data-progress></i></div>
+</header>
+<nav class="rail" aria-label="Showcase sections"><ol>{ticks}</ol></nav>
+<div class="telemetry" aria-hidden="true"><span>FPS <b data-fps>--</b></span><span>TRIS <b data-tris>--</b></span><span>DRAWS <b data-calls>--</b></span><span>CAM <b data-cam>--</b></span><span class="tm-tech">WebGL2 · PBR clearcoat · planar reflections · bloom</span></div>
+<aside class="radio" data-radio aria-label="Radio">
+  <canvas class="radio-viz" width="96" height="28" aria-hidden="true"></canvas>
+  <div class="radio-meta"><span class="radio-freq" data-radio-freq>--.-</span><span class="radio-name" data-radio-name>Radio off</span></div>
+  <div class="radio-ctl"><button type="button" data-radio-prev aria-label="Previous station">{prev}</button><button type="button" class="radio-play" data-radio-play aria-label="Play radio" aria-pressed="false">{play}</button><button type="button" data-radio-next aria-label="Next station">{nxt}</button><input type="range" min="0" max="100" value="60" data-radio-vol aria-label="Volume"></div>
+</aside>
+<main class="story" id="fun-main">{sections}</main>
+<footer class="fun-foot"><p>© {YEAR} {e(S['name'])}. 3D car: “Car Concept” by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>, based on a CC0 model by Unity Fan; logos removed and plate replaced. Rendered with three.js (MIT). Music is generated live in your browser. Not affiliated with any game, studio or car maker.</p></footer>
 </div>
 """
 

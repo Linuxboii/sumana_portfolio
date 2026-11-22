@@ -85,7 +85,7 @@
         document.getElementById('fun-root').innerHTML = html;
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');
-          s.src = '/assets/fun.js'; s.onload = resolve; s.onerror = reject;
+          s.type = 'module'; s.src = '/assets/fun.js'; s.onload = resolve; s.onerror = reject;
           document.body.appendChild(s);
         });
       });
