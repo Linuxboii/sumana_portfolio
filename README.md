@@ -8,7 +8,21 @@ One content file, three ways to read it:
 | --- | --- |
 | **Minimal** (default) | Calm, professional, multi-page. |
 | **Maximal** | Same pages, loud editorial poster treatment (CSS only, same DOM). |
-| **Fun** | The whole story as one scrollytelling space mission, drawn on canvas. |
+| **Fun** | A cinematic three.js car showroom on a rain-soaked neon street. Scrolling drives a nine-shot camera walkaround; every section of the site rides along as a panel, and the key numbers float as holograms. |
+
+Fun mode: physically based car paint with clearcoat and metallic flake, planar wet-asphalt reflections with
+puddles and rain ripples (custom shader), GPU rain, procedural neon city, image-based lighting, bloom and
+ACES tone mapping. Drag to turn the car; switch paint finishes, lights and doors from the HUD. A live
+telemetry readout shows FPS, triangles and draw calls. The radio's stations are composed procedurally and
+synthesized with the Web Audio API; no recordings are used. three.js r160 is vendored under
+`src/static/vendor/three` (MIT), so nothing loads from a CDN.
+
+### 3D model credit
+
+“Car Concept” by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on a CC0 model by Unity Fan
+(glTF Sample Assets). Changes: the Khronos and 3D Commerce logos were removed from the textures and the
+licence plate was replaced (`scripts/delogo_model.py`).
 
 Switch with the header buttons, or link straight to a mode with `?mode=min`, `?mode=max` or `?mode=fun`
 (add `&theme=dark` / `&theme=light`). Fun-mode chapters deep-link too: `/?mode=fun#ch-payloads`.
