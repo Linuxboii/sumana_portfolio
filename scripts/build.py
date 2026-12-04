@@ -63,42 +63,52 @@ PAGES_SEO = {
               "CSPO®, CAPM® and an Executive MBA in progress at IIM Visakhapatnam."),
         kind="AboutPage"),
     "/experience/": dict(
-        title=f"Experience — {S['name']} | Product Owner & Product Lead",
-        desc=("Associate Product Owner, PMO Executive & Product Lead, Associate Project Manager and Business "
-              "Analyst: five years of product and delivery work, with outcomes."),
+        title=f"Experience — {S['name']}, Product Owner & Lead",
+        desc=("Five years of product and delivery work: Associate Product Owner, Product Lead, Project Manager "
+              "and Business Analyst at Touchcore Systems, with outcomes."),
         kind="WebPage"),
     "/skills/": dict(
-        title=f"Skills — AI Product Management & Agile Delivery | {S['name']}",
+        title=f"AI Product Management Skills — {S['name']}",
         desc=("GenAI product development, behavioral AI scoring, roadmapping, backlog ownership, discovery "
               "and Agile delivery with Jira, Azure DevOps and Confluence."),
         kind="WebPage"),
     "/contact/": dict(
-        title=f"Contact — {S['name']}",
+        title=f"Contact {S['name']} — Product Manager, Hyderabad",
         desc=("Get in touch with Sumana Kasturi about product management roles, AI products or delivery "
               "process work. Based in Hyderabad, India (IST)."),
         kind="ContactPage"),
     "/resume/": dict(
         title=f"Résumé — {S['name']}, Product Manager",
-        desc="Printable one-page résumé of Sumana Kasturi: experience, skills, education and certifications.",
+        desc=("One-page résumé of Sumana Kasturi, product manager in Hyderabad: AI and B2B SaaS experience, "
+              "skills, CSPO® and CAPM® certifications and education."),
         kind="WebPage"),
 }
 
 
 def jsonld(path: str) -> str:
     url = S["url"]
+    skills_all = [i["name"] for g in C["skills"] for i in g["items"]]
     person = {
-        "@type": "Person", "@id": f"{url}/#person", "name": S["name"], "url": url + "/",
-        "image": f"{url}/img/sumana-kasturi.jpg", "jobTitle": S["role"],
-        "description": C["summary"], "email": f"mailto:{S['email']}",
+        "@type": "Person", "@id": f"{url}/#person", "name": S["name"],
+        "givenName": "Sumana", "familyName": "Kasturi", "url": url + "/",
+        "image": {"@type": "ImageObject", "@id": f"{url}/#portrait", "url": f"{url}/img/sumana-kasturi.jpg",
+                  "width": 688, "height": 1032, "caption": f"Portrait of {S['name']}"},
+        "jobTitle": S["role"], "description": C["summary"], "email": f"mailto:{S['email']}",
         "address": {"@type": "PostalAddress", "addressLocality": "Hyderabad",
                     "addressRegion": "Telangana", "addressCountry": "IN"},
+        "homeLocation": {"@type": "Place", "name": S["location"]},
         "worksFor": {"@type": "Organization", "name": "Touchcore Systems"},
+        "hasOccupation": {"@type": "Occupation", "name": S["role"],
+                          "occupationLocation": {"@type": "City", "name": "Hyderabad"},
+                          "skills": ", ".join(skills_all)},
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Osmania University"},
                      {"@type": "CollegeOrUniversity", "name": "Indian Institute of Management Visakhapatnam"}],
         "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": c["title"],
+                           "credentialCategory": "certification",
                            "recognizedBy": {"@type": "Organization", "name": c["org"]}}
                           for c in C["certifications"]],
-        "knowsAbout": [i["name"] for g in C["skills"] for i in g["items"]][:12],
+        "knowsAbout": ["Product management", "Generative AI", "B2B SaaS"] + skills_all,
+        "knowsLanguage": "en",
         "sameAs": [S["linkedin"]],
     }
     if S.get("phone"):
@@ -110,10 +120,18 @@ def jsonld(path: str) -> str:
             "dateModified": BUILD_DATE}
     if seo["kind"] == "ProfilePage":
         page["mainEntity"] = {"@id": f"{url}/#person"}
+        page["primaryImageOfPage"] = {"@id": f"{url}/#portrait"}
     graph = [person,
              {"@type": "WebSite", "@id": f"{url}/#website", "url": url + "/", "name": S["name"],
+              "description": PAGES_SEO["/"]["desc"],
               "inLanguage": "en", "publisher": {"@id": f"{url}/#person"}},
              page]
+    if path == "/":
+        graph.append({"@type": "FAQPage", "@id": f"{url}/#faq", "url": url + "/",
+                      "isPartOf": {"@id": f"{url}/#website"}, "about": {"@id": f"{url}/#person"},
+                      "mainEntity": [{"@type": "Question", "name": f["q"],
+                                      "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+                                     for f in C["faq"]]})
     if path != "/":
         label = dict(NAV).get(path, "Résumé")
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
@@ -152,6 +170,7 @@ def head(path: str, noindex: bool = False, extra: str = "") -> str:
 <meta property="og:description" content="{e(seo['desc'])}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{S['url']}/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(S['name'])} — {e(S['role'])}">
@@ -159,6 +178,7 @@ def head(path: str, noindex: bool = False, extra: str = "") -> str:
 <meta name="twitter:title" content="{e(seo['title'])}">
 <meta name="twitter:description" content="{e(seo['desc'])}">
 <meta name="twitter:image" content="{S['url']}/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -317,7 +337,16 @@ def home() -> str:
   <div class="section-head"><h2 class="display" id="h-how">How I work</h2><a class="more-link" href="/skills/">All skills →</a></div>
   {trio(C['principles'])}
 </div></section>
+<section class="section" aria-labelledby="h-faq"><div class="shell">
+  <div class="section-head"><h2 class="display" id="h-faq">Questions, answered</h2><a class="more-link" href="/about/">About →</a></div>
+  <div class="faq">{faq_items()}</div>
+</div></section>
 {cta_band()}"""
+
+
+def faq_items(tag: str = "h3", cls: str = "display") -> str:
+    return "".join(f'<div class="faq-item"><{tag} class="{cls}">{e(f["q"])}</{tag}><p>{e(f["a"])}</p></div>'
+                   for f in C["faq"])
 
 
 def about() -> str:
@@ -472,7 +501,8 @@ def fun_fragment() -> str:
     shots.append(("driver", "Driver", "right",
                   card(f'<div class="id"><img src="/img/sumana-kasturi.jpg" alt="Portrait of Sumana Kasturi" width="688" height="1032" loading="lazy" decoding="async"><div><p class="label">Driver profile · {e(S["location"])}</p><h3 class="h3">{e(a["title"])}</h3><p class="lead">{e(a["lede"])}</p></div></div>') +
                   card(f'<div class="fprose">{paras}</div>') +
-                  card(f'<p class="label">Highlights</p><ul class="ticks">{hl}</ul><p class="label" style="margin-top:1.2rem">Summary</p><p class="small">{e(C["summary"])}</p>')))
+                  card(f'<p class="label">Highlights</p><ul class="ticks">{hl}</ul><p class="label" style="margin-top:1.2rem">Summary</p><p class="small">{e(C["summary"])}</p>') +
+                  card(f'<p class="label">Questions, answered</p><div class="ffaq">{faq_items("h3", "h4")}</div>')))
     laps = ""
     for i, r in enumerate(C["experience"]):
         pts = "".join(f"<li>{e(p)}</li>" for p in r["points"])
@@ -548,6 +578,88 @@ def fun_fragment() -> str:
 """
 
 
+# ---------------------------------------------------------------- crawler & AI-search files
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+           "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot"]
+
+
+def robots_txt() -> str:
+    bots = "".join(f"User-agent: {b}\n" for b in AI_BOTS)
+    return (f"# {S['url']} - crawlers welcome. Plain-text profile for AI assistants: {S['url']}/llms.txt\n\n"
+            "User-agent: *\nAllow: /\nDisallow: /assets/fun.html\n\n"
+            "# AI search and assistant crawlers are explicitly allowed\n"
+            f"{bots}Allow: /\nDisallow: /assets/fun.html\n\n"
+            f"Sitemap: {S['url']}/sitemap.xml\n")
+
+
+def llms_txt() -> str:
+    u = S["url"]
+    work = "\n".join(f"- {w['title']} ({w['role']}, {w['years']}): {w['summary']}" for w in C["work"])
+    metrics = "\n".join(f"- {m['value']} {m['label']}" for m in C["metrics"])
+    return f"""# {S['name']}
+
+> {C['summary']}
+
+{S['name']} is a {S['role'].lower()} based in {S['location']}. Focus: AI, GenAI and B2B SaaS products. Contact: {S['email']} · {S['linkedin']}
+
+## Key outcomes
+
+{metrics}
+
+## Selected work
+
+{work}
+
+## Pages
+
+- [Home]({u}/): overview, impact in numbers, selected work and FAQ
+- [About]({u}/about/): background, highlights, education and certifications
+- [Experience]({u}/experience/): four roles since 2021, with outcomes
+- [Skills]({u}/skills/): AI & product, product core, delivery and tools
+- [Résumé]({u}/resume/): one-page printable résumé
+- [Contact]({u}/contact/): email, LinkedIn and location
+
+## Optional
+
+- [Full profile in plain text]({u}/llms-full.txt): every fact on the site in one file
+"""
+
+
+def llms_full_txt() -> str:
+    out = [f"# {S['name']} — {S['role']}", "", f"> {S['tagline']}", "", C["summary"], "",
+           f"- Website: {S['url']}/", f"- Location: {S['location']} ({S['timezone']})",
+           f"- Email: {S['email']}", f"- LinkedIn: {S['linkedin']}", ""]
+    out += ["## About", ""] + [p + "\n" for p in C["about"]["paragraphs"]]
+    out += ["### Highlights", ""] + [f"- {h}" for h in C["about"]["highlights"]] + [""]
+    out += ["## Impact in numbers", ""] + [f"- {m['value']} {m['label']}" for m in C["metrics"]] + [""]
+    out += ["## Experience", ""]
+    for r in C["experience"]:
+        out += [f"### {r['role']}, {r['org']} ({r['period']})", "", f"{r['place']} · {r['context']}", ""]
+        out += [f"- {p}" for p in r["points"]] + [""]
+    out += ["## Selected work", ""]
+    for w in C["work"]:
+        out += [f"### {w['title']} ({w['role']}, {w['years']})", "", w["summary"], ""]
+        out += [f"- {d}" for d in w["detail"]]
+        out += [f"- {s['value']}: {s['label']}" for s in w["stats"]] + [f"- Stack: {', '.join(w['stack'])}", ""]
+    out += ["## Skills", ""]
+    for g in C["skills"]:
+        out += [f"### {g['group']}", ""] + [f"- {i['name']}: {i['detail']}" for i in g["items"]] + [""]
+    out += [f"Tools: {', '.join(C['tools'])}", ""]
+    out += ["## How I work", ""] + [f"- {p['title']}: {p['detail']}" for p in C["principles"]] + [""]
+    out += ["## Education", ""] + [f"- {x['title']}, {x['org']} ({x['period']}, {x['detail']})" for x in C["education"]] + [""]
+    out += ["## Certifications", ""] + [f"- {x['title']} ({x['org']})" for x in C["certifications"]] + [""]
+    out += ["## Frequently asked questions", ""]
+    for f in C["faq"]:
+        out += [f"### {f['q']}", "", f["a"], ""]
+    return "\n".join(out)
+
+
+def ico_from_png(png: bytes, size: int) -> bytes:
+    """Wrap a PNG in a single-image .ico container (PNG-in-ICO, supported by all modern browsers)."""
+    import struct
+    return struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(png), 22) + png
+
+
 # ---------------------------------------------------------------- write
 def write(rel: str, html: str) -> None:
     out = DIST / rel
@@ -570,9 +682,15 @@ def main() -> None:
 
     urls = ["/", "/about/", "/experience/", "/skills/", "/contact/", "/resume/"]
     pri = {"/": "1.0", "/resume/": "0.6"}
-    sm = "".join(f"<url><loc>{S['url']}{u}</loc><lastmod>{BUILD_DATE}</lastmod><priority>{pri.get(u, '0.8')}</priority></url>" for u in urls)
-    write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
-    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /assets/fun.html\n\nSitemap: {S['url']}/sitemap.xml\n")
+    portrait = (f"<image:image><image:loc>{S['url']}/img/sumana-kasturi.jpg</image:loc></image:image>")
+    sm = "".join(f"<url><loc>{S['url']}{u}</loc><lastmod>{BUILD_DATE}</lastmod><priority>{pri.get(u, '0.8')}</priority>"
+                 f"{portrait if u == '/about/' else ''}</url>" for u in urls)
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                         f'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{sm}</urlset>\n')
+    write("robots.txt", robots_txt())
+    write("llms.txt", llms_txt())
+    write("llms-full.txt", llms_full_txt())
+    (DIST / "favicon.ico").write_bytes(ico_from_png((SRC / "static" / "icon-48.png").read_bytes(), 48))
     write("CNAME", "sumanakasturi.com\n")
     print(f"Built {len(urls) + 1} pages + fun fragment into {DIST}")
 

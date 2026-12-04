@@ -266,6 +266,29 @@
     ]
   },
 
+  "faq": [
+    {
+      "q": "Who is Sumana Kasturi?",
+      "a": "Sumana Kasturi is a product manager based in Hyderabad, India, with 5 years of experience building SaaS and AI-powered products. She is currently Associate Product Owner at Touchcore Systems, where she owns two B2B SaaS analytics products for EU enterprise clients."
+    },
+    {
+      "q": "What products has Sumana Kasturi built?",
+      "a": "She conceived and led a GenAI hiring tool that uses behavioral AI scoring and became the organization's screening layer, built TeamStack, a 0→1 HRMS that replaced Zoho and went to 2 paid external pilots, and owns the roadmap for two B2B SaaS retail analytics products used by 150+ people across EU markets."
+    },
+    {
+      "q": "What results has her product work delivered?",
+      "a": "Hires screened by the GenAI tool scored ~30% higher on quality and showed 50% better 12-month retention. TeamStack saved ~$24,000 a year. Her team shipped a first major release 2 months ahead of schedule and cut missed delivery deadlines by 70%."
+    },
+    {
+      "q": "What certifications and education does she have?",
+      "a": "She is a Certified Scrum Product Owner (CSPO®, Scrum Alliance), a Certified Associate in Project Management (CAPM®, PMI) and an ISO 27001 ISMS Internal Auditor. She holds a Bachelor of Commerce from Osmania University and is pursuing an Executive MBA at IIM Visakhapatnam (2025 – 2027)."
+    },
+    {
+      "q": "How can I contact Sumana Kasturi?",
+      "a": "Email sumanakasturi11@gmail.com or connect on LinkedIn at linkedin.com/in/sumana-kasturi. She is open to product management roles and AI product work, and is based in Hyderabad, India (IST)."
+    }
+  ],
+
   "contact": {
     "title": "Let's build something people actually use.",
     "lede": "Hiring a product manager, shaping an AI product, or untangling a delivery process? Write to me with a few lines of context.",

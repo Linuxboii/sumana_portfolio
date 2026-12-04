@@ -190,6 +190,11 @@ main { flex: 1; }
 .trio-item .n { font: 400 10px/1.5rem var(--f-mono); letter-spacing: .1em; color: rgb(var(--accent)); }
 .trio-item h3 { margin-top: .5rem; font-size: 1.25rem; line-height: 1.3; }
 .trio-item p { margin-top: .75rem; font-size: .875rem; line-height: 1.65; color: rgb(var(--muted)); }
+.faq { display: grid; gap: 2rem; }
+@media (min-width: 768px) { .faq { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2.5rem 3rem; } }
+.faq-item { border-top: 1px solid rgb(var(--line)); padding-top: 1.25rem; }
+.faq-item h3 { font-size: 1.125rem; line-height: 1.35; }
+.faq-item p { margin-top: .6rem; font-size: .9375rem; line-height: 1.65; color: rgb(var(--muted)); max-width: 62ch; }
 
 /* ---------- CTA band ---------- */
 .cta-band .shell { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding-block: 4rem; }

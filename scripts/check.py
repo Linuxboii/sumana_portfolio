@@ -122,7 +122,8 @@ def main() -> int:
         loc = "/" + pg.replace("index.html", "")
         if f"{C['site']['url']}{loc}<" not in sm:
             fails.append(f"[seo] sitemap missing {loc}")
-    for f in ("robots.txt", "og-image.png", "favicon.svg", "apple-touch-icon.png", "site.webmanifest", "404.html"):
+    for f in ("robots.txt", "og-image.png", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "site.webmanifest",
+              "404.html", "llms.txt", "llms-full.txt", "icon-192.png", "icon-512.png"):
         if not (DIST / f).exists():
             fails.append(f"[seo] missing {f}")
 

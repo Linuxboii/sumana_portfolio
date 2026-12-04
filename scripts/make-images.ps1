@@ -1,4 +1,4 @@
-# Renders og-image.png (1200x630) and apple-touch-icon.png (180x180) into src/static.
+# Renders og-image.png (1200x630), apple-touch-icon.png (180x180) and icon-48/192/512.png into src/static.
 # Windows PowerShell + System.Drawing; run once, outputs are committed.
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
@@ -49,4 +49,17 @@ $g.DrawString('SK', $fI, (New-Object System.Drawing.SolidBrush (New-Color '#FAFA
 $g.FillEllipse($accent, 136, 26, 18, 18)
 $ic.Save((Join-Path $out 'apple-touch-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $ic.Dispose()
+# --- Square app icons (favicon.ico source + web manifest) ---
+foreach ($n in 48, 192, 512) {
+  $ic = New-Object System.Drawing.Bitmap $n, $n
+  $g = [System.Drawing.Graphics]::FromImage($ic)
+  $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
+  $g.Clear((New-Color '#1A1A1A'))
+  $k = $n / 180
+  $fI = New-Object System.Drawing.Font 'Segoe UI', (72 * $k), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+  $g.DrawString('SK', $fI, (New-Object System.Drawing.SolidBrush (New-Color '#FAFAF7')), (New-Object System.Drawing.RectangleF 0, (4 * $k), $n, $n), $sf)
+  $g.FillEllipse($accent, (136 * $k), (26 * $k), (18 * $k), (18 * $k))
+  $ic.Save((Join-Path $out "icon-$n.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $ic.Dispose()
+}
 Write-Output 'images written'
